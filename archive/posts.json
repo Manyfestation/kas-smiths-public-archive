@@ -2937,6 +2937,17 @@
     "url": "https://kas-smiths.org/t/inter-covenant-communication-with-dynamic-dispatch/171/2"
   },
   {
+    "post_id": 438,
+    "topic_id": 171,
+    "post_number": 3,
+    "username": "michaelsutton",
+    "display_name": "Michael Sutton",
+    "created_at": "2026-11-29T15:15:57Z",
+    "updated_at": "2026-11-29T15:15:57Z",
+    "raw": "[quote=\"Ross, post:2, topic:171\"]\n(the per-input bus at the head of the service input’s signature script)\n\n[/quote]\n\nI agree this makes more sense than using the payload. I documented these options and details under \n\nhttps://docs.kaspa.org/programmability/composability#3-dynamic-dispatch-computed-reads\n\nhttps://docs.kaspa.org/programmability/composability#under-the-hood-where-does-the-message-bus-live",
+    "url": "https://kas-smiths.org/t/inter-covenant-communication-with-dynamic-dispatch/171/3"
+  },
+  {
     "post_id": 431,
     "topic_id": 172,
     "post_number": 1,
@@ -2965,9 +2976,20 @@
     "username": "plafondAi",
     "display_name": "Plafond",
     "created_at": "2026-11-27T03:37:54Z",
-    "updated_at": "2026-11-27T03:37:54Z",
-    "raw": "Hi everyone, Lamaz here, an independent builder working on covenant applications on Kaspa.\n\n**The problem**\n\nAI agents increasingly pay for APIs on their own (x402). Today their spending limits live in software: an app setting, a policy server, an API key. If the agent is prompt-injected or its key leaks, that limit can be bypassed. Plafond moves the limit into a SilverScript covenant, so the network itself rejects an overspend.\n\n**The philosophy: bound the worst case, keep the contract small**\n\n* **We don't try to make the agent safe, we make its worst case known.** Prompt injection, bugs and leaked keys will happen. The useful question is how much they can cost. Plafond answers it with a number fixed when the vault is created, and the network enforces it.\n* **The covenant only guarantees the bound.** It doesn't try to decide who the agent pays: allowlists, intent checks and vendor rules live in the tooling, where they are easy to change. The contract stays tiny, readable in a few minutes, with a half-page proof.\n* **No trusted third party.** No server, no guardian, no watchtower to run. If the owner's key is stolen, the funds can still only go back to the return address.\n* **Self-custody.** Keys stay on the owner's machine; nothing is held by us.\n\n**How it works (core v0.7, 289 bytes, stateless)**\n\n* **Rate limit from the relative lock.** To spend `s`, the vault coin must be at least `ceil(s × R / C)` DAA units old. No counter, no agent-supplied time, no lineage: the address is the vault. `C` is the cap per purchase, `R` the period.\n* **A worst case you can compute.** Total loss over time `t` is bounded by `C × t / R`, capped at the capital, whatever the agent does. Proven on paper and checked against `kaspa-txscript` with property-based tests and a weekly fuzzing run.\n* **Return address.** The owner can freeze, withdraw or refill, but only to the vault itself or to a return address fixed at creation (treasury, Ledger, multisig).\n* **Single input, one payee per spend.** The smallest payment is about 0.02 KAS because of KIP-9 storage mass, which the tool computes before signing.\n\n**What runs on testnet-10**\n\n* Deploy, pay, freeze, refill, recover, with every run logged by CI\n* Race tests: two conflicting spends submitted at the same time over two RPC connections\n* A real x402 payment: a vault funds an agent wallet that pays the public kaspa-x402 `exact` demo, which settled on chain\n* A pay-on-delivery escrow (vendor claims with a verifier's signature, otherwise refund after a relative timeout)\n* A local console with a trial mode: vault and return addresses in one click, no password\n\n**Open questions, feedback very welcome**\n\n1. Are there DAA score edge cases where the relative lock is looser than `ceil(s × R / C)` suggests?\n2. The return-only rule matches output `i` to input `i`. Any pitfalls with KIP-9 mass when freezing many coins in one transaction?\n3. Would it be useful to bind the mandate (`C`, `R`, return address) to the covenant with KCC-23 metadata, so wallets and explorers can show an agent's worst case?\n4. Partial releases: the agent spends small amounts while the rest stays locked. Is anyone else working on this pattern for agent treasuries?\n\nRepo (ISC): https://github.com/lamaz-dev/plafond\nNot audited, testnet-10 only. Attacks on testnet are welcome; please report vulnerabilities privately through the repo's Security tab.",
+    "updated_at": "2026-11-29T18:01:02Z",
+    "raw": "*Updated 29 Nov 2026: a lot has changed since the first post (core v0.7 → v0.9.2), so here's the fresh version.*\n\nWe don't try to make the agent smart or safe. We just make its worst day boring: you know exactly how much it can lose, before you hand it a single sompi.\n\n**How it works, quickly**\n\n* The vault refills its \"allowance\" with time, using the relative lock (`OpCheckSequenceVerify`). No counter, no oracle, no clock the agent can lie about.\n* Worst case over any window `D`: **k × (C + C·D/R)**, plus at most `C` per coin once if a coin is frozen. Even if both the agent key and the owner key get stolen.\n* Anyone can top it up without a key, through a deposit address that can only feed the vault (or send the money back home).\n* The owner can pull the plug any time, and the money can only go back to the return address chosen at creation.\n* Self-custody: no server, no guardian, we never hold anything.\n\nThe core is 550 bytes (+ a 264-byte deposit airlock), short enough to read over a coffee ☕\n\n**How hard we tried to break it:** a written proof, a Z3 machine proof, an opcode-by-opcode read of the compiled bytes, 250 tests on the real `kaspa-txscript` engine, black-box attack rounds, network chaos tests, a pentest of the console, a real payment to the public kaspa-x402 demo, and right now a one-week endurance run on testnet-10 (one run every hour). The known limits are written down too: https://github.com/lamaz-dev/plafond/blob/main/spec/audit-summary.md\n\n**Try it** (testnet, 3 steps, no install): https://github.com/lamaz-dev/plafond#try-it-in-3-steps-testnet-no-install\n\nQuestions, ideas, \"this will never work because…\" — all welcome, ask away! And if you manage to break it on testnet, even better (please report it privately via the repo's Security tab 🙏).\n\nRepo (ISC): https://github.com/lamaz-dev/plafond · Not audited, testnet-10 only.",
     "url": "https://kas-smiths.org/t/plafond-covenant-enforced-spending-limits-for-ai-agents-testnet-10-open-for-review/174/1"
+  },
+  {
+    "post_id": 439,
+    "topic_id": 174,
+    "post_number": 2,
+    "username": "plafondAi",
+    "display_name": "Plafond",
+    "created_at": "2026-11-29T18:41:15Z",
+    "updated_at": "2026-11-29T18:41:15Z",
+    "raw": "@0xKnitser small update since your KasCov tips in the Axiom thread: KasCov already follows one of our vaults on testnet-10 (it called it proud-cobalt-ferret 🦊): https://kascov.io/#/testnet-10/c/260e094eb034e7b6d42896376b048f92c8483f365206d72652e9aaf1d5f7fa99\nIt's our endurance test, one payment per hour until Dec 6, and KasCov's live value matches our own tool to the sompi. Nice work.\n\nA question for you: the contracts are SilverScript and compile to exactly the same bytes with your v1.0.0 build (3ed97333) and our pinned compiler (7eb04634). But they're stateless: the keys, cap C, period R and return-address hash are constructor args baked into each vault's script, so there's no KCC-1 template to submit, and `/artifacts` expects argentc. Is there a way to register a SilverScript contract once, independent of its constructor args, so vaults show up decoded? Or would you prefer a KCC-23 launch proof at creation (C, R, k, return-address hash)? We're planning that anyway.\n\nDescriptor for wallets and indexers: https://github.com/lamaz-dev/plafond/blob/main/spec/descriptor-v0.9.2.md",
+    "url": "https://kas-smiths.org/t/plafond-covenant-enforced-spending-limits-for-ai-agents-testnet-10-open-for-review/174/2"
   },
   {
     "post_id": 437,
