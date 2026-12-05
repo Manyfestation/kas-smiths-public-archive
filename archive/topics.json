@@ -605,25 +605,25 @@
     "url": "https://kas-smiths.org/t/kaspa-covenants-can-pay-miners-to-execute-themselves-catma-draft/173"
   },
   {
-    "topic_id": 174,
-    "title": "Plafond: covenant-enforced spending limits for AI agents (testnet-10, open for review)",
-    "slug": "plafond-covenant-enforced-spending-limits-for-ai-agents-testnet-10-open-for-review",
-    "category_id": 6,
-    "category_name": "Product Use Cases",
-    "created_at": "2026-11-27T03:37:54Z",
-    "last_posted_at": "2026-11-29T18:41:15Z",
-    "tags": null,
-    "url": "https://kas-smiths.org/t/plafond-covenant-enforced-spending-limits-for-ai-agents-testnet-10-open-for-review/174"
-  },
-  {
     "topic_id": 177,
     "title": "Static addresses for parallel dynamic dispatch",
     "slug": "static-addresses-for-parallel-dynamic-dispatch",
     "category_id": 4,
     "category_name": "General",
     "created_at": "2026-11-28T02:30:44Z",
-    "last_posted_at": "2026-12-01T01:33:22Z",
+    "last_posted_at": "2026-12-04T13:28:42Z",
     "tags": null,
     "url": "https://kas-smiths.org/t/static-addresses-for-parallel-dynamic-dispatch/177"
+  },
+  {
+    "topic_id": 178,
+    "title": "Kaspa Browser: web apps whose data lives in their own lane (testnet-10, open for review)",
+    "slug": "kaspa-browser-web-apps-whose-data-lives-in-their-own-lane-testnet-10-open-for-review",
+    "category_id": 6,
+    "category_name": "Product Use Cases",
+    "created_at": "2026-12-04T13:14:35Z",
+    "last_posted_at": "2026-12-04T13:14:36Z",
+    "tags": null,
+    "url": "https://kas-smiths.org/t/kaspa-browser-web-apps-whose-data-lives-in-their-own-lane-testnet-10-open-for-review/178"
   }
 ]

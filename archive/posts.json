@@ -2992,28 +2992,6 @@
     "url": "https://kas-smiths.org/t/kaspa-covenants-can-pay-miners-to-execute-themselves-catma-draft/173/1"
   },
   {
-    "post_id": 433,
-    "topic_id": 174,
-    "post_number": 1,
-    "username": "plafondAi",
-    "display_name": "Plafond",
-    "created_at": "2026-11-27T03:37:54Z",
-    "updated_at": "2026-11-29T18:01:02Z",
-    "raw": "*Updated 29 Nov 2026: a lot has changed since the first post (core v0.7 → v0.9.2), so here's the fresh version.*\n\nWe don't try to make the agent smart or safe. We just make its worst day boring: you know exactly how much it can lose, before you hand it a single sompi.\n\n**How it works, quickly**\n\n* The vault refills its \"allowance\" with time, using the relative lock (`OpCheckSequenceVerify`). No counter, no oracle, no clock the agent can lie about.\n* Worst case over any window `D`: **k × (C + C·D/R)**, plus at most `C` per coin once if a coin is frozen. Even if both the agent key and the owner key get stolen.\n* Anyone can top it up without a key, through a deposit address that can only feed the vault (or send the money back home).\n* The owner can pull the plug any time, and the money can only go back to the return address chosen at creation.\n* Self-custody: no server, no guardian, we never hold anything.\n\nThe core is 550 bytes (+ a 264-byte deposit airlock), short enough to read over a coffee ☕\n\n**How hard we tried to break it:** a written proof, a Z3 machine proof, an opcode-by-opcode read of the compiled bytes, 250 tests on the real `kaspa-txscript` engine, black-box attack rounds, network chaos tests, a pentest of the console, a real payment to the public kaspa-x402 demo, and right now a one-week endurance run on testnet-10 (one run every hour). The known limits are written down too: https://github.com/lamaz-dev/plafond/blob/main/spec/audit-summary.md\n\n**Try it** (testnet, 3 steps, no install): https://github.com/lamaz-dev/plafond#try-it-in-3-steps-testnet-no-install\n\nQuestions, ideas, \"this will never work because…\" — all welcome, ask away! And if you manage to break it on testnet, even better (please report it privately via the repo's Security tab 🙏).\n\nRepo (ISC): https://github.com/lamaz-dev/plafond · Not audited, testnet-10 only.",
-    "url": "https://kas-smiths.org/t/plafond-covenant-enforced-spending-limits-for-ai-agents-testnet-10-open-for-review/174/1"
-  },
-  {
-    "post_id": 439,
-    "topic_id": 174,
-    "post_number": 2,
-    "username": "plafondAi",
-    "display_name": "Plafond",
-    "created_at": "2026-11-29T18:41:15Z",
-    "updated_at": "2026-11-29T18:41:15Z",
-    "raw": "@0xKnitser small update since your KasCov tips in the Axiom thread: KasCov already follows one of our vaults on testnet-10 (it called it proud-cobalt-ferret 🦊): https://kascov.io/#/testnet-10/c/260e094eb034e7b6d42896376b048f92c8483f365206d72652e9aaf1d5f7fa99\nIt's our endurance test, one payment per hour until Dec 6, and KasCov's live value matches our own tool to the sompi. Nice work.\n\nA question for you: the contracts are SilverScript and compile to exactly the same bytes with your v1.0.0 build (3ed97333) and our pinned compiler (7eb04634). But they're stateless: the keys, cap C, period R and return-address hash are constructor args baked into each vault's script, so there's no KCC-1 template to submit, and `/artifacts` expects argentc. Is there a way to register a SilverScript contract once, independent of its constructor args, so vaults show up decoded? Or would you prefer a KCC-23 launch proof at creation (C, R, k, return-address hash)? We're planning that anyway.\n\nDescriptor for wallets and indexers: https://github.com/lamaz-dev/plafond/blob/main/spec/descriptor-v0.9.2.md",
-    "url": "https://kas-smiths.org/t/plafond-covenant-enforced-spending-limits-for-ai-agents-testnet-10-open-for-review/174/2"
-  },
-  {
     "post_id": 437,
     "topic_id": 177,
     "post_number": 1,
@@ -3045,5 +3023,27 @@
     "updated_at": "2026-12-01T01:44:51Z",
     "raw": "The counting of it seems like meet for the ready transactions fee calculator system; I think it’s some geometric multiple cost additional of interlinked data, something like an incurrent presumption of containership for data charge",
     "url": "https://kas-smiths.org/t/static-addresses-for-parallel-dynamic-dispatch/177/3"
+  },
+  {
+    "post_id": 447,
+    "topic_id": 177,
+    "post_number": 4,
+    "username": "0x_arthurZ",
+    "display_name": "Arthur Zhang",
+    "created_at": "2026-12-04T13:28:42Z",
+    "updated_at": "2026-12-04T13:28:42Z",
+    "raw": "Interesting proposal. \n\nMy main concern is the decision to make reads follow the latest output by default, particularly when the signature hash deliberately excludes the resolved script public key. This allows the validation context of an already signed transaction to change between construction and inclusion.\n\nI would suggest separating logical identity from state version and supporting three explicit reference modes:\n\n* `ExactRef`: commits to a specific outpoint.\n\n* `BoundedRef`: commits to a stable identity with explicit version and/or code-hash constraints.\n\n* `LatestRef`: follows the current output behind a stable address.\n\nI would make `ExactRef` the default and require explicit opt-in for dynamic resolution. I would also consider a generation identifier to prevent stale authorisations from surviving address discontinuation and subsequent reclamation.\n\nThis would preserve the benefits of shared read-only state and parallel validation whilst providing stronger authorisation semantics, more predictable transaction construction and a cleaner foundation for formal verification.\n\nCurious to hear your thoughts on this approach.",
+    "url": "https://kas-smiths.org/t/static-addresses-for-parallel-dynamic-dispatch/177/4"
+  },
+  {
+    "post_id": 446,
+    "topic_id": 178,
+    "post_number": 1,
+    "username": "Aqalaton",
+    "display_name": null,
+    "created_at": "2026-12-04T13:14:36Z",
+    "updated_at": "2026-12-04T13:14:36Z",
+    "raw": "Hi all,\n\nI've been building **Kaspa Browser**, which opens web apps whose code lives on Arweave and whose data lives in their own Kaspa lane (KIP-21). The browser replays each app's lane itself and checks it against Kaspa's sequencing commitments with lane proofs, so an app's data doesn't rest on any server's word. It runs on testnet-10 today.\n\n* **Live demo:** https://kaspabrowser.github.io/kaspa-browser/canvas.kaspa (a shared 64 x 64 canvas, one cell per transaction)\n* **Code:** https://github.com/kaspabrowser/kaspa-browser (Apache-2.0)\n* **Design paper (10 pages):** https://github.com/kaspabrowser/kaspa-browser/blob/main/docs/kaspa-browser-design.pdf\n* **Technical report (27 pages):** https://github.com/kaspabrowser/kaspa-browser/blob/main/docs/kaspa-browser-technical-report.pdf\n* **Lane proofs in rusty-kaspa:** https://github.com/kaspanet/rusty-kaspa/pull/1178\n\nHow it works, briefly:\n\n* An app is one HTML file on Arweave. The browser runs it only if its hash matches, in a sealed frame with no network and no key.\n* The app's data is the transactions in its lane. Every reader replays them and checks them against two independent nodes, or their own.\n* The key stays in the browser. The app asks for an order, the user sees that order in the confirm dialog, and the browser signs it only into that app's lane.\n* Names end in `.kaspa` and come from a fixed list for now.\n\nSince this forum is about shared conventions, these are the parts I think other builders could reuse, and where I'd most like input:\n\n1. **An app record format.** A record names an app's code hash, its Arweave and mirror copies, its lane, and the abilities it asks for. Would a shared format help other wallets or browsers open the same apps?\n2. **Names.** KNS and dotK already exist. Should a browser like this resolve those names rather than keep its own `.kaspa` list, and how should it show which service a name came from?\n3. **Who a sender is.** KIP-21 transaction ids don't cover signature scripts, so the browser counts a sender only when the coin it spends was created inside the lane itself. Is that a rule other lane apps would adopt, or is there a better one?\n4. **Keeping lane history.** Nodes prune after about 30 hours, so someone has to save or prove each lane's new history before then. Today that is one feed on my own machine. Is this worth building once as shared infrastructure for every lane app, rather than each app running its own?\n5. **Signing into a lane from a wallet.** Would wallet builders want a standard request for \"sign this order into this app's lane\", so apps could use existing wallets instead of a key kept in the browser?\n\nIt is one person's work and hasn't had an outside review yet, so criticism of any part is very welcome. Everything is testnet only.",
+    "url": "https://kas-smiths.org/t/kaspa-browser-web-apps-whose-data-lives-in-their-own-lane-testnet-10-open-for-review/178/1"
   }
 ]
