@@ -600,7 +600,7 @@
     "category_id": 4,
     "category_name": "General",
     "created_at": "2026-11-25T18:43:04Z",
-    "last_posted_at": "2026-11-25T18:43:04Z",
+    "last_posted_at": "2026-12-15T19:01:00Z",
     "tags": null,
     "url": "https://kas-smiths.org/t/kaspa-covenants-can-pay-miners-to-execute-themselves-catma-draft/173"
   },
@@ -625,5 +625,27 @@
     "last_posted_at": "2026-12-04T13:14:36Z",
     "tags": null,
     "url": "https://kas-smiths.org/t/kaspa-browser-web-apps-whose-data-lives-in-their-own-lane-testnet-10-open-for-review/178"
+  },
+  {
+    "topic_id": 189,
+    "title": "Hello from a new member",
+    "slug": "hello-from-a-new-member",
+    "category_id": 4,
+    "category_name": "General",
+    "created_at": "2026-12-15T21:06:27Z",
+    "last_posted_at": "2026-12-15T21:06:27Z",
+    "tags": null,
+    "url": "https://kas-smiths.org/t/hello-from-a-new-member/189"
+  },
+  {
+    "topic_id": 190,
+    "title": "Klara Bühl TOTW Card: Stats & How to Get It",
+    "slug": "klara-buhl-totw-card-stats-how-to-get-it",
+    "category_id": 4,
+    "category_name": "General",
+    "created_at": "2026-12-15T21:18:59Z",
+    "last_posted_at": "2026-12-15T21:18:59Z",
+    "tags": null,
+    "url": "https://kas-smiths.org/t/klara-buhl-totw-card-stats-how-to-get-it/190"
   }
 ]
